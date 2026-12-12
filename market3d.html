@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10251d"><title>SHOHIN 3D MARKET — 3D зал</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b16;font-family:system-ui,Arial;color:#fff}#view{position:fixed;inset:0}canvas{display:block}
+.top{position:fixed;top:0;left:0;right:0;z-index:3;padding:12px 14px;background:linear-gradient(#0b1c14dd,transparent);display:flex;justify-content:space-between;align-items:center;pointer-events:none}.brand{font-weight:900;letter-spacing:.4px}.brand span{color:#d8f36a}.hint{font-size:11px;color:#dbe6dd;text-align:right}.panel{position:fixed;z-index:4;left:12px;bottom:14px;background:#10251ddd;border:1px solid #ffffff25;border-radius:16px;padding:10px;backdrop-filter:blur(8px);max-width:calc(100vw - 24px)}.panel strong{font-size:12px}.panel small{display:block;color:#c4d2c9;font-size:10px;margin-top:3px}.controls{position:fixed;z-index:5;right:14px;bottom:18px;display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px;gap:5px}.controls button{border:1px solid #ffffff55;border-radius:13px;background:#173d2cdd;color:#fff;font-size:20px;touch-action:none}.controls .up{grid-column:2}.controls .left{grid-column:1;grid-row:2}.controls .down{grid-column:2;grid-row:2}.controls .right{grid-column:3;grid-row:2}.actions{position:fixed;z-index:6;top:66px;right:12px;display:flex;gap:7px}.actions button,.back{border:0;border-radius:20px;padding:9px 12px;background:#d8f36a;color:#15251b;font-weight:800;font-size:11px}.back{position:fixed;z-index:7;top:66px;left:12px;text-decoration:none}.toast{position:fixed;z-index:8;top:50%;left:50%;transform:translate(-50%,-50%);background:#10251dee;padding:12px 17px;border-radius:14px;opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1}.badge{color:#d8f36a}
+@media(min-width:800px){.panel{left:22px;bottom:22px}.controls{right:22px;bottom:22px}}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<header class="top"><div><div class="brand">SHOHIN <span>3D MARKET</span></div><div style="font-size:10px;color:#c4d2c9">ВИРТУАЛЬНЫЙ СУПЕРМАРКЕТ</div></div><div class="hint">Поверни обзор и пройдись<br>по торговому залу</div></header>
+<a class="back" href="./index.html">← Каталог</a>
+<div class="actions"><button id="reset">↻ Сначала</button></div>
+<div class="panel"><strong id="selected">Выбери товар на полке</strong><small id="description">Нажми на товар в 3D-зале, чтобы увидеть его.</small><small>Выбрано: <b class="badge" id="basket">0</b></small></div>
+<div class="controls"><button class="up" data-move="forward">▲</button><button class="left" data-move="left">◀</button><button class="down" data-move="back">▼</button><button class="right" data-move="right">▶</button></div>
+<div class="toast" id="toast"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const root=document.getElementById('view'),scene=new THREE.Scene();scene.background=new THREE.Color(0xcbd9d0);scene.fog=new THREE.Fog(0xcbd9d0,17,39);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,100);camera.position.set(0,1.65,7);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x65745f,2));
+const sun=new THREE.DirectionalLight(0xfff4d8,2.2);sun.position.set(-5,10,7);sun.castShadow=true;scene.add(sun);
+function mat(color,roughness=.8){return new THREE.MeshStandardMaterial({color,roughness})}
+function box(w,h,d,x,y,z,color){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+box(30,.2,34,0,-.12,-8,0xc6b99e);box(30,.15,34,0,6.2,-8,0xe9eee8);
+box(.2,6,34,-7,3,-8,0xe2e8e1);box(.2,6,34,7,3,-8,0xe2e8e1);box(14,.4,.2,0,5.9,-24,0xe2e8e1);
+for(let i=-5;i<=5;i+=2.5){const lamp=new THREE.PointLight(0xfff2d8,28,10);lamp.position.set(i,5.4,-4);scene.add(lamp);box(.8,.08,.35,i,5.85,-4,0xffffff)}
+// entrance sign
+box(5,.8,.22,0,4.9,-1,0x174c36);
+function textSprite(text){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#174c36';ctx.fillRect(0,0,512,128);ctx.fillStyle='#d8f36a';ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.fillText(text,256,82);const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));s.scale.set(4.8,1.2,1);s.position.set(0,4.9,-.82);scene.add(s)}
+textSprite('SHOHIN MARKET');
+const items=[['Молоко 1 л','🥛','9.50 TJS',0xe9f2ee],['Хлеб','🍞','4.00 TJS',0xc88a43],['Сок','🧃','12.00 TJS',0xe58b35],['Рис 1 кг','🍚','11.00 TJS',0xe9d9a7],['Яблоки','🍎','8.00 TJS',0xc83e35],['Шоколад','🍫','7.00 TJS',0x58372c],['Бананы','🍌','13.00 TJS',0xe9c63b],['Яйца','🥚','16.00 TJS',0xf0e8d5]];
+const productMeshes=[];
+function shelf(x,z,side){const wood=0x9a7049;box(2.4,3.5,.65,x,1.8,z,wood);for(let y=.65;y<3.2;y+=1.05){box(2.55,.12,.85,x,y,z-.12,0x69482f);for(let k=0;k<4;k++){const index=(Math.floor(y*2)+k+(side?4:0))%items.length;const p=items[index],color=p[3];const obj=box(.38,.55,.38,x-.9+k*.58,y+.32,z-.32,color);obj.userData={name:p[0],emoji:p[1],price:p[2]};productMeshes.push(obj);const cap=box(.4,.08,.4,x-.9+k*.58,y+.61,z-.32,0xffffff);cap.userData=obj.userData;productMeshes.push(cap)}}}
+for(let z=-4;z>=-20;z-=5){shelf(-5.5,z,0);shelf(5.5,z,1)}
+// central low promo table
+box(2.5,.8,1.2,0,.4,-12,0x174c36);for(let i=0;i<5;i++){const p=items[i];const o=box(.32,.42,.32,-.85+i*.42,.98,-12,p[3]);o.userData={name:p[0],emoji:p[1],price:p[2]};productMeshes.push(o)}
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let yaw=0,pitch=0,selected=0;const keys={};let dragging=false,lastX=0,lastY=0;
+function show(item){document.getElementById('selected').textContent=item.emoji+' '+item.name;document.getElementById('description').textContent='Цена: '+item.price+' · Нажми ещё раз, чтобы выбрать';selected++;document.getElementById('basket').textContent=selected;toast('Добавлено: '+item.name)}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove('show'),1300)}
+renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.004;pitch=Math.max(-.55,Math.min(.55,pitch-dy*.003));});
+renderer.domElement.addEventListener('pointerup',e=>{if(!dragging)return;dragging=false;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(dx)+Math.abs(dy)<8){pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(productMeshes,false)[0];if(hit&&hit.object.userData.name)show(hit.object.userData)}}); 
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-move]').forEach(b=>{const key=b.dataset.move;const down=e=>{e.preventDefault();keys[key]=true},up=e=>{e.preventDefault();keys[key]=false};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)});
+document.getElementById('reset').onclick=()=>{camera.position.set(0,1.65,7);yaw=0;pitch=0;toast('Вы вернулись ко входу')};
+function animate(){requestAnimationFrame(animate);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const speed=.075;if(keys.w||keys.arrowup||keys.forward)camera.position.addScaledVector(forward,speed);if(keys.s||keys.arrowdown||keys.back)camera.position.addScaledVector(forward,-speed);if(keys.a||keys.arrowleft||keys.left)camera.position.addScaledVector(right,-speed);if(keys.d||keys.arrowright||keys.right)camera.position.addScaledVector(right,speed);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-6.1,6.1);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-23,9);renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
